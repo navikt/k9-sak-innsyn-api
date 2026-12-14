@@ -40,7 +40,7 @@ val k9FellesVersion = "12.2.6"
 val k9FormidlingVersion = "10.1.15"
 val k9SakVersion = "7.5.0"
 val sifAbacKontraktVersion = "1.15.0"
-val openhtmltopdfVersion = "1.0.10"
+val openhtmltopdfVersion = "1.2.4"
 val handlebarsVersion = "4.5.5"
 
 
@@ -144,8 +144,8 @@ dependencies {
     testImplementation("org.springframework.kafka:spring-kafka-test")
 
     // PDF
-    implementation("com.openhtmltopdf:openhtmltopdf-pdfbox:$openhtmltopdfVersion")
-    implementation("com.openhtmltopdf:openhtmltopdf-slf4j:$openhtmltopdfVersion")
+    implementation("io.github.openhtmltopdf:openhtmltopdf-pdfbox:$openhtmltopdfVersion")
+    implementation("io.github.openhtmltopdf:openhtmltopdf-slf4j:$openhtmltopdfVersion")
     implementation("com.github.jknack:handlebars:$handlebarsVersion")
 
     // Diverse
