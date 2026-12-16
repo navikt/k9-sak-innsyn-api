@@ -203,7 +203,7 @@ class InntektsmeldingMapperService(private val enhetsregisterService: Enhetsregi
                         sammensattnavn
                 },
                 onFailure = {
-                    logger.warn("Kunne ikke hente organisasjonsnavn for ${maskerOrgnr(arbeidsgiverOrgnr)}. Returnerer null. ${it.message}.")
+                    logger.warn("Kunne ikke hente organisasjonsnavn for ${maskerOrgnr(arbeidsgiverOrgnr)}. Returnerer null. Feiltype: ${it.javaClass.simpleName}.")
                     null
                 }
             )
