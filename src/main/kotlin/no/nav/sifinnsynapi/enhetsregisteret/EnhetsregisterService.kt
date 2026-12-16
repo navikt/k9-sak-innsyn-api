@@ -16,6 +16,7 @@ import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.RestTemplate
 import java.net.URI
+import no.nav.sifinnsynapi.common.maskerOrgnr
 
 /**
  * Service for å hente organisasjonsinfo fra enhetsregisteret (ereg).
@@ -60,7 +61,7 @@ class EnhetsregisterService(
             onFailure = {
                 if (it is HttpClientErrorException.NotFound) {
                     throw EnhetsregisterException(
-                        "Fant ikke organisasjon med organisasjonsnummer: $organisasjonsnummer",
+                        "Fant ikke organisasjon med organisasjonsnummer: ${maskerOrgnr(organisasjonsnummer)}",
                         HttpStatus.NOT_FOUND
                     )
                 }

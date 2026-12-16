@@ -4,6 +4,7 @@ import no.nav.k9.innsyn.inntektsmelding.*
 import no.nav.k9.innsyn.inntektsmelding.NaturalYtelseType.*
 import no.nav.k9.innsyn.sak.FagsakYtelseType
 import no.nav.k9.søknad.felles.type.Periode
+import no.nav.sifinnsynapi.common.maskerOrgnr
 import no.nav.sifinnsynapi.enhetsregisteret.EnhetsregisterService
 import no.nav.sifinnsynapi.sak.inntektsmelding.typer.*
 import no.nav.sifinnsynapi.util.K9Jackson2ObjectMapper
@@ -196,13 +197,13 @@ class InntektsmeldingMapperService(private val enhetsregisterService: Enhetsregi
                 onSuccess = {
                     val sammensattnavn = it.navn?.sammensattnavn
                     if (sammensattnavn.isNullOrBlank()) {
-                        logger.warn("Organisasjonsnummer $arbeidsgiverOrgnr hadde ikke navn i Enhetsregisteret. Returnerer null.")
+                        logger.warn("Organisasjonsnummer ${maskerOrgnr(arbeidsgiverOrgnr)} hadde ikke navn i Enhetsregisteret. Returnerer null.")
                         null
                     } else
                         sammensattnavn
                 },
                 onFailure = {
-                    logger.warn("Kunne ikke hente organisasjonsnavn for $arbeidsgiverOrgnr. Returnerer null. ${it.message}.")
+                    logger.warn("Kunne ikke hente organisasjonsnavn for ${maskerOrgnr(arbeidsgiverOrgnr)}. Returnerer null. ${it.message}.")
                     null
                 }
             )
