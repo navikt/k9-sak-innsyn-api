@@ -1,6 +1,5 @@
 package no.nav.sifinnsynapi.enhetsregisteret
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
@@ -16,6 +15,7 @@ import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.RestTemplate
 import java.net.URI
+import no.nav.sifinnsynapi.common.maskerOrgnr
 
 /**
  * Service for å hente organisasjonsinfo fra enhetsregisteret (ereg).
@@ -37,7 +37,6 @@ import java.net.URI
 @Service
 class EnhetsregisterService(
     @Qualifier("enhetsregisterKlient") private val enhetsregisterKlient: RestTemplate,
-    private val objectMapper: ObjectMapper,
 ) {
     private companion object {
         private val logger: Logger = LoggerFactory.getLogger(EnhetsregisterService::class.java)
@@ -60,7 +59,7 @@ class EnhetsregisterService(
             onFailure = {
                 if (it is HttpClientErrorException.NotFound) {
                     throw EnhetsregisterException(
-                        "Fant ikke organisasjon med organisasjonsnummer: $organisasjonsnummer",
+                        "Fant ikke organisasjon med organisasjonsnummer: ${maskerOrgnr(organisasjonsnummer)}",
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -69,27 +68,18 @@ class EnhetsregisterService(
         )
     }
 
+    // Responsen og exception-meldingen kan inneholde orgnr, så vi logger bare statuskoden.
     @Recover
     open fun hentOrganisasjonsinfo(ex: HttpClientErrorException): OrganisasjonRespons {
-        val feilmelding = parseFeilmelding(ex.responseBodyAsString)
-        logger.warn("Klientfeil ${ex.statusCode} mot $TJENESTE_NAVN: $feilmelding", ex)
-
-        throw EnhetsregisterException(feilmelding, HttpStatus.valueOf(ex.statusCode.value()))
+        logger.warn("Klientfeil ${ex.statusCode} mot $TJENESTE_NAVN")
+        throw EnhetsregisterException("Klientfeil mot $TJENESTE_NAVN", HttpStatus.valueOf(ex.statusCode.value()))
     }
 
     @Recover
     open fun recoverServerError(ex: HttpServerErrorException): OrganisasjonRespons {
-        val feilmelding = parseFeilmelding(ex.responseBodyAsString)
-        logger.error("Serverfeil ${ex.statusCode} mot $TJENESTE_NAVN: $feilmelding", ex)
-        throw EnhetsregisterException("Annen feil: $feilmelding", HttpStatus.valueOf(ex.statusCode.value()))
+        logger.error("Serverfeil ${ex.statusCode} mot $TJENESTE_NAVN")
+        throw EnhetsregisterException("Serverfeil mot $TJENESTE_NAVN", HttpStatus.valueOf(ex.statusCode.value()))
     }
-
-    private fun parseFeilmelding(body: String): String =
-        try {
-            objectMapper.readTree(body).get("melding")?.asText() ?: body
-        } catch (_: Exception) {
-            body
-        }
 }
 
 class EnhetsregisterException(
