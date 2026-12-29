@@ -125,21 +125,21 @@ abstract class PDFGenerator<in T> {
             sourceSansPro,
             400,
             BaseRendererBuilder.FontStyle.NORMAL,
-            false
+            true
         )
             .useFont(
                 { ByteArrayInputStream(BOLD_FONT) },
                 sourceSansPro,
                 700,
                 BaseRendererBuilder.FontStyle.NORMAL,
-                false
+                true
             )
             .useFont(
                 { ByteArrayInputStream(ITALIC_FONT) },
                 sourceSansPro,
                 400,
                 BaseRendererBuilder.FontStyle.ITALIC,
-                false
+                true
             )
     }
 }
